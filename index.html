@@ -1,59 +1,197 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Duel Spoofer Dashboard</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duel Spoofer Panel</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#09090f;color:#eee;font-family:Arial,sans-serif}
-header{padding:22px;border-bottom:1px solid #292536}
-h1{font-size:21px;margin:0;color:#b58aff}
-main{max-width:950px;margin:auto;padding:22px}
-.card{background:#15141e;border:1px solid #30283d;border-radius:13px;padding:20px;margin-bottom:16px}
-.label{color:#aaa;font-size:13px}
-.value{font-size:23px;margin-top:9px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.status{color:#55e6a5}
-table{width:100%;border-collapse:collapse}
-td,th{text-align:left;padding:12px;border-bottom:1px solid #30283d;font-size:13px}
-th{color:#aaa}
-button{background:#8052d9;color:white;border:0;padding:12px 18px;border-radius:8px}
-@media(max-width:500px){.grid{grid-template-columns:1fr}}
+  :root { color-scheme: dark; }
+  body { margin:0; font:14px/1.4 system-ui,sans-serif; background:#0e0f12; color:#e6e6e6; }
+  header { padding:14px 18px; border-bottom:1px solid #222; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0; margin-right:auto; }
+  main { display:grid; grid-template-columns: 1fr 340px; gap:16px; padding:16px; }
+  @media (max-width:860px){ main{ grid-template-columns:1fr; } }
+  section { background:#15171c; border:1px solid #232730; border-radius:10px; padding:14px; }
+  h2 { font-size:13px; margin:0 0 10px; color:#9aa3b2; text-transform:uppercase; letter-spacing:.06em; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #20242c; font-size:13px; }
+  th { color:#7d8696; font-weight:500; }
+  tr.sel { background:#1d2a3d; cursor:pointer; }
+  tr:not(.sel):hover td { background:#1a1e26; cursor:pointer; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#3ddc84; margin-right:6px; }
+  .dot.off { background:#555; }
+  input, select, button { background:#0e0f12; color:#e6e6e6; border:1px solid #2a2f3a; border-radius:6px; padding:8px 10px; font:inherit; }
+  input, select { width:100%; box-sizing:border-box; }
+  button { cursor:pointer; background:#1d4ed8; border-color:#1d4ed8; }
+  button.ghost { background:transparent; border-color:#2a2f3a; }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:8px; margin-bottom:10px; }
+  .row > * { flex:1; }
+  label { display:block; font-size:12px; color:#7d8696; margin:10px 0 4px; }
+  pre { background:#0a0b0e; border:1px solid #232730; border-radius:6px; padding:10px; overflow:auto; font-size:12px; white-space:pre-wrap; word-break:break-all; }
+  #status { font-size:12px; color:#9aa3b2; min-height:16px; margin-top:8px; }
+  .muted { color:#7d8696; font-size:12px; }
 </style>
 </head>
 <body>
 <header>
-<h1>DUEL SPOOFER</h1>
-<div class="label">Private Control Dashboard</div>
+  <h1>Duel Spoofer</h1>
+  <input id="token" type="password" placeholder="panel token" style="max-width:220px">
+  <button class="ghost" id="copyLs">Копировать loadstring</button>
 </header>
+
 <main>
-<div class="grid">
-<div class="card">
-<div class="label">Connection status</div>
-<div class="value status">Waiting for connection</div>
-</div>
-<div class="card">
-<div class="label">Total executions</div>
-<div class="value">0</div>
-</div>
-</div>
-<div class="card">
-<h3>Account monitor</h3>
-<p class="label">No account connected yet.</p>
-</div>
-<div class="card">
-<h3>Execution history</h3>
-<table>
-<thead><tr><th>Username</th><th>User ID</th><th>Status</th></tr></thead>
-<tbody><tr><td colspan="3">No records yet.</td></tr></tbody>
-</table>
-</div>
-<div class="card">
-<h3>Dashboard status</h3>
-<p class="label">Website interface initialized.</p>
-</div>
+  <section>
+    <h2>Онлайн сессии</h2>
+    <table>
+      <thead><tr><th></th><th>Ник</th><th>Display</th><th>UserId</th><th>Слот</th><th>Сейчас</th><th>Был</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="7" class="muted">нет данных</td></tr></tbody>
+    </table>
+    <div class="muted" style="margin-top:10px">Ник в списке — тот же <code>LocalPlayer.Name</code>, который отправляет лоадер.</div>
+  </section>
+
+  <section>
+    <h2>Управление</h2>
+    <label>Цель</label>
+    <select id="target"><option value="">— выбери строку слева —</option></select>
+
+    <label>Слот</label>
+    <select id="slot">
+      <option value="Main">Main</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <label>Бреинрот</label>
+    <select id="brainrot"></select>
+
+    <div class="row" style="margin-top:14px">
+      <button id="send" disabled>Отправить спуф</button>
+    </div>
+    <div id="status"></div>
+
+    <h2 style="margin-top:18px">Loadstring</h2>
+    <pre id="ls"></pre>
+  </section>
 </main>
+
+<script>
+const NAMES = [
+  "Antonio","Arcadragon","Burguro And Fryuro","Cappuccino Clownino","Capitano Moby","Cash or Card",
+  "Celestial Pegasus","Cerberus","Chillin Chili","Chipso and Queso","Cloverat Clapat","Cooki and Milki",
+  "Dragon Cannelloni","Dragon Gingerini","Digi Narwhal","Dug dug dug","Elefanto Frigo","Fishino Clownino",
+  "Foxini Lanternini","Fragola La La La","Fragrama and Chocrama","Garama and Madundung","Ginger Gerat",
+  "Ginger Globo","Globa Steppa","Griffin","Guerriro Digitale","Gym Bros","Headless Horseman","Hydra Bunny",
+  "Hydra Dragon Cannelloni","John Pork","Ketchuru and Musturu","Ketupat Bros","La Casa Boo","La Secret Combinasion",
+  "La Supreme Combinasion","Las Sis","Lavadorito Spinito","Los Amigos","Los Sekolahs","Los Spaghettis",
+  "Love Love Bear","Meowl","Money Money Bros","Nacho Spyder","Noobini Pizzanini","Pancake and Syrup",
+  "Popcuru and Fizzuru","Quackini Snackini","Reinito Sleighito","Rosetti Tualetti","Rosey and Teddy",
+  "Sammyni Fattini","Signore Carapace","Skibidi Toilet","Spaghetti Tualetti","Spooky and Pumpky",
+  "Strawberry Elephant","Svinina Bombardino","Tang Tang Keletang","Tictac Sahur","Tirilikalika Tirilikalako",
+  "Ventoliero Pavonero","Bunny and Eggy"
+].sort();
+
+const API = location.origin + "/api/public/spoofer";
+const $ = id => document.getElementById(id);
+let sessions = [];
+let selected = null;
+
+$("brainrot").innerHTML = NAMES.map(n => `<option>${n}</option>`).join("");
+$("ls").textContent = `loadstring(game:HttpGet("${location.origin}/spoofer.lua"))()`;
+
+$("copyLs").onclick = async () => {
+  await navigator.clipboard.writeText($("ls").textContent);
+  $("status").textContent = "loadstring скопирован";
+};
+
+function headers() {
+  return { "Content-Type": "application/json", "X-Panel-Token": $("token").value };
+}
+
+function ago(ts) {
+  if (!ts) return "—";
+  const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  return s < 60 ? s + "s" : Math.floor(s / 60) + "m";
+}
+
+function render() {
+  const tb = $("rows");
+  tb.innerHTML = "";
+  if (!sessions.length) {
+    tb.innerHTML = `<tr><td colspan="7" class="muted">нет сессий</td></tr>`;
+    return;
+  }
+  for (const s of sessions) {
+    const tr = document.createElement("tr");
+    if (selected === s.username) tr.className = "sel";
+    const cells = [
+      `<span class="dot ${s.online ? "" : "off"}"></span>`,
+      s.username, s.displayName, s.userId, s.slot || "—", s.current || "—", ago(s.lastSeen)
+    ];
+    cells.forEach(c => {
+      const td = document.createElement("td");
+      td.innerHTML = c;
+      tr.appendChild(td);
+    });
+    tr.onclick = () => select(s.username);
+    tb.appendChild(tr);
+  }
+}
+
+function select(username) {
+  selected = username;
+  const t = $("target");
+  t.innerHTML = "";
+  for (const s of sessions) {
+    const o = document.createElement("option");
+    o.value = s.username;
+    o.textContent = s.username;
+    t.appendChild(o);
+  }
+  t.value = username;
+  $("send").disabled = !username;
+  render();
+}
+
+async function refresh() {
+  try {
+    const r = await fetch(API + "/sessions", { headers: headers() });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "bad response");
+    sessions = j.sessions || [];
+    if (selected && !sessions.find(s => s.username === selected)) selected = null;
+    render();
+  } catch (e) {
+    $("status").textContent = "panel: " + e.message;
+  }
+}
+
+$("send").onclick = async () => {
+  const username = selected;
+  if (!username) return;
+  $("send").disabled = true;
+  try {
+    const r = await fetch(API + "/command", {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({
+        username,
+        brainrot: $("brainrot").value,
+        slot: $("slot").value,
+      }),
+    });
+    const j = await r.json();
+    $("status").textContent = j.ok
+      ? `в очереди → ${username}: ${$("slot").value} = ${$("brainrot").value}`
+      : "ошибка: " + (j.error || r.status);
+  } catch (e) {
+    $("status").textContent = "ошибка сети: " + e.message;
+  } finally {
+    $("send").disabled = !selected;
+  }
+};
+
+setInterval(refresh, 2000);
+refresh();
+</script>
 </body>
 </html>
