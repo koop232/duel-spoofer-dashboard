@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duel Spoofer Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09090f;color:#eee;font-family:Arial,sans-serif}
+header{padding:22px;border-bottom:1px solid #292536}
+h1{font-size:21px;margin:0;color:#b58aff}
+main{max-width:950px;margin:auto;padding:22px}
+.card{background:#15141e;border:1px solid #30283d;border-radius:13px;padding:20px;margin-bottom:16px}
+.label{color:#aaa;font-size:13px}
+.value{font-size:23px;margin-top:9px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.status{color:#55e6a5}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:12px;border-bottom:1px solid #30283d;font-size:13px}
+th{color:#aaa}
+button{background:#8052d9;color:white;border:0;padding:12px 18px;border-radius:8px}
+@media(max-width:500px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>DUEL SPOOFER</h1>
+<div class="label">Private Control Dashboard</div>
+</header>
+<main>
+<div class="grid">
+<div class="card">
+<div class="label">Connection status</div>
+<div class="value status">Waiting for connection</div>
+</div>
+<div class="card">
+<div class="label">Total executions</div>
+<div class="value">0</div>
+</div>
+</div>
+<div class="card">
+<h3>Account monitor</h3>
+<p class="label">No account connected yet.</p>
+</div>
+<div class="card">
+<h3>Execution history</h3>
+<table>
+<thead><tr><th>Username</th><th>User ID</th><th>Status</th></tr></thead>
+<tbody><tr><td colspan="3">No records yet.</td></tr></tbody>
+</table>
+</div>
+<div class="card">
+<h3>Dashboard status</h3>
+<p class="label">Website interface initialized.</p>
+</div>
+</main>
+</body>
+</html>
